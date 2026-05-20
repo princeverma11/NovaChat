@@ -1,0 +1,159 @@
+MASTER PROMPT: MERN CHAT APPLICATION WITH ADMIN DASHBOARD
+
+DEVELOPER IDENTITY (MUST APPEAR EVERYWHERE):
+- Name: Prince Verma
+- Roll Number: 25/SWE/24
+- College: DTU Delhi, SWE Branch
+- Project: Capstone Project 2026
+
+Place "Prince Verma (25/SWE/24)" in:
+- Footer of every page
+- Login page below the form
+- About page developer card
+- Top of every code file in a comment block
+- README.md first line
+
+PROJECT:
+Build a complete MERN Stack Real-Time Chat Web App called "NovaChat" with a futuristic Admin Dashboard. It must look like a premium AI startup product (Linear + Vercel + Apple style).
+
+TECH STACK (Use exactly these):
+- Frontend: React 18 (JavaScript, NO TypeScript), Vite, Tailwind CSS, Framer Motion, Recharts, Socket.io-client, Axios, React Router DOM, Lucide React, date-fns
+- Backend: Node.js, Express.js, MongoDB (Mongoose), Socket.io, JWT, bcryptjs, multer, nodemailer, cors, dotenv
+- Deployment: Vercel (frontend), Render (backend), MongoDB Atlas (database)
+
+FEATURES TO BUILD:
+
+1. AUTHENTICATION
+- Register/Login with JWT (access + refresh tokens)
+- Role selection: User vs Admin
+- Forgot password via email
+- Protected routes
+
+2. REAL-TIME CHAT
+- One-on-one private chat
+- Group chat creation
+- Socket.io instant messaging
+- Sent / Delivered / Read status (blue ticks)
+- Typing indicator ("typing...")
+- Online/offline green dot + last seen
+- Emoji reactions on messages
+- Reply to specific message
+- Image/file sharing
+- Chat search (search messages inside a conversation)
+- Unread badge count on sidebar
+
+3. CONTACT SYSTEM
+- Search users by name/email
+- Send/accept friend requests
+- Block/unblock users
+- Recent chats sidebar
+
+4. ADMIN DASHBOARD (This must look incredible)
+- KPI cards: Total Users, Online Now, Messages Today, New Signups, Total Groups
+- Charts: User Growth (Line), Messages Per Day (Bar), User Status (Pie/Doughnut), Peak Activity Hours (Bar), Top Active Users (Horizontal Bar)
+- User Management Table: All users, toggle ban/unban, delete account, view stats. With search, sort, pagination.
+- Group Management Table: All groups, member counts, delete groups.
+- Real-time numbers that animate on load.
+
+5. ARCHITECTURE DIAGRAM PAGE
+- Animated SVG showing: React → Socket.io → Express → MongoDB
+- Show data flow: User sends message → Socket → Server → Database → Broadcast to friend
+- Pulsing nodes, glowing connection lines, hover tooltips explaining each part
+- Footer: "Built by Prince Verma | 25/SWE/24 | DTU Delhi"
+
+6. ABOUT / PROFILE PAGE
+- App features showcase with 3D tilt cards
+- "Meet the Developer" section: Prince Verma, 25/SWE/24, SWE Branch, DTU Delhi
+- Tech stack icons
+- Future roadmap: Video Calls, AI Bot, Encryption
+
+7. SETTINGS
+- Dark/Light mode toggle (default dark)
+- Notification preferences
+- Edit profile (name, bio, avatar)
+
+UI DESIGN (Glassmorphism + Futuristic):
+- Dark theme: bg #0a0a0f, cards #111118 with backdrop-blur-xl
+- Glassmorphism cards: bg-white/5, border-white/10, heavy blur
+- Accent colors: Electric Blue (#3b82f6), Cyan (#06b6d4), Emerald (#10b981), Rose (#f43f5e)
+- Chat bubbles: User = blue gradient glass, Friend = dark glass
+- Animations: Framer Motion page transitions, message slide-in, typing bouncing dots, online pulse glow, hover lift effects, skeleton loaders, animated counters on dashboard, toast notifications
+- Responsive: Mobile bottom nav, desktop collapsible sidebar
+- Must feel alive, not static
+
+DATABASE SCHEMA (MongoDB with Mongoose):
+- users: name, email, password, avatar, role (user/admin), status (online/offline/away), lastSeen, isActive
+- messages: senderId, receiverId, chatId, content, type (text/image), fileUrl, replyTo, reactions [{userId, emoji}], status (sent/delivered/read), createdAt
+- chats: participants [], isGroup, groupName, groupAdmin, lastMessage, unreadCount
+- friendRequests: senderId, receiverId, status (pending/accepted/rejected)
+
+CODE COMMENTS (MANDATORY):
+- Every file starts with:
+  /*
+   * NovaChat - MERN Chat App
+   * Capstone Project - DTU Delhi
+   * Developer: Prince Verma
+   * Roll Number: 25/SWE/24
+   * Branch: Software Engineering (SWE)
+   * File: [filename]
+   */
+- Explain every function with JSDoc
+- Explain complex lines inline (what JWT does, what Socket.io room means, why we use useEffect)
+- Use section headers like // ==================== AUTH MIDDLEWARE ====================
+
+FILE STRUCTURE (Build exactly this):
+novachat/
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── ui/ (Button, Card, Modal, Skeleton, Toast, Input, Avatar)
+│   │   │   ├── chat/ (ChatWindow, ChatBubble, ChatInput, MessageList, TypingIndicator)
+│   │   │   ├── sidebar/ (ContactList, SearchBar)
+│   │   │   ├── layout/ (AppLayout, Sidebar, Header, ProtectedRoute)
+│   │   │   ├── dashboard/ (StatCard, ChartCard, UserTable)
+│   │   │   └── animations/ (FadeIn, GlowCard, TiltCard)
+│   │   ├── pages/
+│   │   │   ├── auth/ (Login, Register, ForgotPassword)
+│   │   │   ├── chat/ (ChatPage)
+│   │   │   ├── admin/ (AdminDashboard, UserTable, GroupTable)
+│   │   │   └── info/ (ArchitecturePage, AboutPage, SettingsPage, ProfilePage)
+│   │   ├── hooks/ (useAuth, useSocket)
+│   │   ├── context/ (AuthContext, SocketContext, ThemeContext)
+│   │   ├── utils/ (api.js, helpers.js)
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── index.html
+│   ├── tailwind.config.js
+│   └── vite.config.js
+│
+├── backend/
+│   ├── config/ (db.js, socket.js)
+│   ├── models/ (User.js, Message.js, Chat.js, FriendRequest.js)
+│   ├── controllers/ (authController.js, chatController.js, messageController.js, adminController.js)
+│   ├── routes/ (auth.js, user.js, chat.js, message.js, admin.js)
+│   ├── middleware/ (auth.js, adminCheck.js, errorHandler.js)
+│   ├── utils/ (generateToken.js, emailService.js)
+│   └── server.js
+
+DELIVER EVERYTHING AT ONCE:
+Provide the complete working code for all files listed above in a single response. Do not break it into phases. Give me the full codebase I can copy into VS Code and run immediately.
+
+INCLUDE THESE EXTRAS:
+- .env.example for backend (MONGO_URI, JWT_SECRET, PORT, EMAIL_USER, EMAIL_PASS, CLIENT_URL)
+- .env.example for frontend (VITE_API_URL, VITE_SOCKET_URL)
+- Seeder script: Create 15 fake users, 3 fake groups, 50 fake messages. Include admin account: admin@dtu.com / admin123
+- Deployment guide:
+  1. How to deploy frontend to Vercel (connect GitHub repo, set build command to "npm run build", output directory "dist", add env vars)
+  2. How to deploy backend to Render (Web Service, build "npm install", start "node server.js", add env vars)
+  3. How to get MongoDB Atlas connection string
+  4. How to fix CORS for production (allow Vercel frontend URL)
+
+RULES:
+- Use JavaScript only. No TypeScript.
+- Use Mongoose ODM. No raw MongoDB queries.
+- Use React Context + useState. No Redux.
+- All AI branding is just UI polish. No actual AI APIs needed.
+- Every button must work. No placeholders.
+- Make it look like a million-dollar startup product.
+
+Start generating the complete code now.
