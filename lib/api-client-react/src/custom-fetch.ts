@@ -41,7 +41,7 @@ export function setBaseUrl(url: string | null): void {
  * token cookies are automatically associated with API calls by the browser.
  */
 export function setAuthTokenGetter(getter: AuthTokenGetter | null): void {
-  _authTokenGetter = getter;
+  _authTokenGetter = getter || (() => localStorage.getItem("token"));
 }
 
 function isRequest(input: RequestInfo | URL): input is Request {

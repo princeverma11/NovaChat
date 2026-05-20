@@ -1,45 +1,77 @@
-# [Project name]
+# NovaChat
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A full-stack MERN-style real-time chat web app with Admin Dashboard. Built as a capstone project by Prince Verma (25/SWE/24), DTU Delhi.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080, proxied at /api)
+- `pnpm --filter @workspace/novachat run dev` — run the frontend (Vite)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
+- Frontend: React 18 + Vite, Tailwind CSS, Framer Motion, Wouter, TanStack Query
+- API: Express 5 + Socket.io
+- DB: MongoDB + Mongoose (MONGO_URI secret)
+- Auth: JWT (JWT_SECRET secret) + bcryptjs
+- Charts: Recharts (admin dashboard)
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/novachat/` — React+Vite frontend
+  - `src/pages/auth/` — login, register
+  - `src/pages/chat/` — main chat interface
+  - `src/pages/admin/` — admin dashboard with Recharts KPIs
+  - `src/pages/info/` — about, architecture diagram, settings, profile
+  - `src/contexts/` — auth-context, theme-context
+- `artifacts/api-server/` — Express REST API
+  - `src/routes/` — auth, users, friend-requests, chats (+ messages), admin
+  - `src/models/` — User, Message, Chat, FriendRequest (Mongoose)
+  - `src/middlewares/auth.ts` — JWT middleware
+  - `src/db/mongoose.ts` — MongoDB connection
+- `lib/api-spec/` — OpenAPI 3.0 spec (source of truth for API)
+- `lib/api-client-react/` — Generated hooks (TanStack Query) and Zod schemas
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Contract-first API: OpenAPI spec → Orval codegen → typed React Query hooks
+- MongoDB chosen over PostgreSQL for flexible chat/message schema and rapid prototyping
+- Wouter used instead of React Router for smaller bundle size
+- All pages show "Prince Verma (25/SWE/24) | DTU Delhi, SWE | Capstone Project 2026" in footer
+- JWT stored in localStorage; token getter injected into custom fetch via setAuthTokenGetter
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- JWT auth with User/Admin roles — register, login, logout
+- Real-time one-on-one and group chat (REST now, Socket.io ready to wire)
+- Friend requests — send, accept, reject
+- Emoji reactions on messages
+- Admin dashboard: KPI cards (total users, online now, messages today), user growth chart, messages/day bar chart, top active users, user management table with ban/unban/delete, group management table
+- Architecture diagram page with animated SVG data flow
+- About page with developer profile, tech stack chips, roadmap
+- Settings page with profile edit and theme toggle
+- Profile pages with message/friend-request actions
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Developer branding: Prince Verma (25/SWE/24) · DTU Delhi · SWE Branch · Capstone Project 2026
+- Futuristic dark glassmorphism UI: bg #0a0a0f, electric blue (#3b82f6) / cyan (#06b6d4) accents
+- Every page footer must show developer credit
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Secrets required: JWT_SECRET, MONGO_URI
+- Do NOT run `pnpm dev` at workspace root — use workflow restart
+- API routes are all under `/api/` prefix (proxied by shared reverse proxy)
+- After changing OpenAPI spec, run codegen before using new hooks
 
 ## Pointers
 
 - See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Generated hooks are in `lib/api-client-react/src/generated/api.ts`
+- Query key helpers follow pattern: `getGet<Resource>QueryKey()` or `getGetMessagesQueryKey(chatId)`
