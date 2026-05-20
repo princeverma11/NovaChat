@@ -10,10 +10,9 @@ import mongoose from "mongoose";
 import { Chat } from "../models/chat.js";
 import { Message } from "../models/message.js";
 import { requireAuth, formatUser } from "../middlewares/auth.js";
+import { emitToChat, emitToUser } from "../socket.js";
 
 const router = Router();
-
-// ==================== FORMAT HELPERS ====================
 
 function formatMessage(m: any) {
   return {
@@ -50,11 +49,6 @@ function formatChat(chat: any, userId: string) {
   };
 }
 
-// ==================== CHAT ROUTES ====================
-
-/**
- * GET /api/chats — Get all chats for current user
- */
 router.get("/", requireAuth, async (req: Request, res: Response) => {
   const chats = await Chat.find({ participants: req.userId })
     .populate("participants")
@@ -65,9 +59,6 @@ router.get("/", requireAuth, async (req: Request, res: Response) => {
   res.json(chats.map((c) => formatChat(c, req.userId!)));
 });
 
-/**
- * POST /api/chats — Create a new direct or group chat
- */
 router.post("/", requireAuth, async (req: Request, res: Response) => {
   const { participantIds, isGroup = false, groupName } = req.body;
   if (!participantIds?.length) {
@@ -77,7 +68,6 @@ router.post("/", requireAuth, async (req: Request, res: Response) => {
 
   const allParticipants = [...new Set([req.userId!, ...participantIds])];
 
-  // For DMs, find existing chat
   if (!isGroup && allParticipants.length === 2) {
     const existing = await Chat.findOne({
       isGroup: false,
@@ -96,9 +86,6 @@ router.post("/", requireAuth, async (req: Request, res: Response) => {
   res.status(201).json(formatChat(chat, req.userId!));
 });
 
-/**
- * GET /api/chats/:chatId
- */
 router.get("/:chatId", requireAuth, async (req: Request, res: Response) => {
   const chat = await Chat.findById(req.params.chatId)
     .populate("participants")
@@ -109,20 +96,12 @@ router.get("/:chatId", requireAuth, async (req: Request, res: Response) => {
   res.json(formatChat(chat, req.userId!));
 });
 
-/**
- * DELETE /api/chats/:chatId
- */
 router.delete("/:chatId", requireAuth, async (req: Request, res: Response) => {
   await Chat.findByIdAndDelete(req.params.chatId);
   await Message.deleteMany({ chatId: req.params.chatId });
   res.json({ success: true, message: "Chat deleted" });
 });
 
-// ==================== MESSAGE ROUTES ====================
-
-/**
- * GET /api/chats/:chatId/messages
- */
 router.get("/:chatId/messages", requireAuth, async (req: Request, res: Response) => {
   const messages = await Message.find({ chatId: req.params.chatId })
     .populate("senderId")
@@ -135,9 +114,6 @@ router.get("/:chatId/messages", requireAuth, async (req: Request, res: Response)
   res.json({ messages: messages.reverse().map(formatMessage), total, page: 1, pages: 1 });
 });
 
-/**
- * POST /api/chats/:chatId/messages — Send a message
- */
 router.post("/:chatId/messages", requireAuth, async (req: Request, res: Response) => {
   const { content, type = "text", fileUrl, replyTo } = req.body;
   if (!content) { res.status(400).json({ error: "content required" }); return; }
@@ -151,7 +127,6 @@ router.post("/:chatId/messages", requireAuth, async (req: Request, res: Response
     replyTo: replyTo ?? null,
   });
 
-  // Update last message + increment unread for other participants
   const chat = await Chat.findById(req.params.chatId);
   if (chat) {
     chat.lastMessage = message._id as any;
@@ -166,20 +141,27 @@ router.post("/:chatId/messages", requireAuth, async (req: Request, res: Response
   }
 
   await message.populate("senderId");
-  res.status(201).json(formatMessage(message));
+  const payload = formatMessage(message);
+  const fullChat = chat ? await Chat.findById(req.params.chatId).populate("participants").populate({ path: "lastMessage", populate: { path: "senderId" } }).lean() : null;
+
+  if (fullChat) {
+    for (const participant of fullChat.participants ?? []) {
+      const participantId = (participant as any)._id?.toString?.() ?? (participant as any).toString?.();
+      if (participantId) {
+        emitToUser(participantId, "chat:updated", formatChat(fullChat, participantId));
+      }
+    }
+  }
+
+  emitToChat(req.params.chatId, "message:new", payload);
+  res.status(201).json(payload);
 });
 
-/**
- * DELETE /api/chats/:chatId/messages/:messageId
- */
 router.delete("/:chatId/messages/:messageId", requireAuth, async (req: Request, res: Response) => {
   await Message.findOneAndDelete({ _id: req.params.messageId, senderId: req.userId });
   res.json({ success: true, message: "Message deleted" });
 });
 
-/**
- * POST /api/chats/:chatId/messages/:messageId/react — Add emoji reaction
- */
 router.post("/:chatId/messages/:messageId/react", requireAuth, async (req: Request, res: Response) => {
   const { emoji } = req.body;
   if (!emoji) { res.status(400).json({ error: "emoji required" }); return; }
@@ -190,7 +172,7 @@ router.post("/:chatId/messages/:messageId/react", requireAuth, async (req: Reque
   const userId = new mongoose.Types.ObjectId(req.userId);
   const existing = message.reactions.findIndex((r) => r.userId.toString() === req.userId && r.emoji === emoji);
   if (existing >= 0) {
-    message.reactions.splice(existing, 1); // toggle off
+    message.reactions.splice(existing, 1);
   } else {
     message.reactions.push({ userId, emoji });
   }
@@ -199,9 +181,6 @@ router.post("/:chatId/messages/:messageId/react", requireAuth, async (req: Reque
   res.json(formatMessage(message));
 });
 
-/**
- * POST /api/chats/:chatId/read — Mark all messages as read
- */
 router.post("/:chatId/read", requireAuth, async (req: Request, res: Response) => {
   await Message.updateMany(
     { chatId: req.params.chatId, senderId: { $ne: req.userId }, status: { $ne: "read" } },
@@ -212,6 +191,7 @@ router.post("/:chatId/read", requireAuth, async (req: Request, res: Response) =>
     chat.unreadCounts.set(req.userId, 0);
     await chat.save();
   }
+  emitToChat(req.params.chatId, "chat:read", { chatId: req.params.chatId, userId: req.userId });
   res.json({ success: true, message: "Marked as read" });
 });
 

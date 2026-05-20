@@ -32,7 +32,6 @@ app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
 
-// Connect to MongoDB
 connectDB().catch((err) => logger.error({ err }, "Failed to connect to MongoDB"));
 
 app.use("/api", router);
