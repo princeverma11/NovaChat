@@ -67,16 +67,16 @@ export function generateToken(userId: string, role: string): string {
  */
 export function formatUser(user: any) {
   return {
-    id: user._id.toString(),
-    name: user.name,
-    email: user.email,
+    id: (user._id ?? user.id).toString(),
+    name: user.name ?? "",
+    email: user.email ?? "",
     avatar: user.avatar ?? null,
-    role: user.role,
-    status: user.status,
-    lastSeen: user.lastSeen ? user.lastSeen.toISOString() : null,
-    isActive: user.isActive,
-    isBanned: user.isBanned,
+    role: user.role ?? "user",
+    status: user.status ?? "offline",
+    lastSeen: user.lastSeen ? new Date(user.lastSeen).toISOString() : null,
+    isActive: user.isActive ?? true,
+    isBanned: user.isBanned ?? false,
     bio: user.bio ?? null,
-    createdAt: user.createdAt.toISOString(),
+    createdAt: user.createdAt ? new Date(user.createdAt).toISOString() : new Date().toISOString(),
   };
 }
