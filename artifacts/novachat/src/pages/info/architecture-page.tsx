@@ -33,7 +33,7 @@ export default function ArchitecturePage() {
   const [tooltip, setTooltip] = useState<string | null>(null);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col" data-testid="architecture-page">
+    <div className="min-h-screen bg-background flex flex-col text-foreground" data-testid="architecture-page">
       <div className="absolute inset-0 bg-[linear-gradient(rgba(59,130,246,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(59,130,246,0.03)_1px,transparent_1px)] bg-[size:44px_44px]" />
 
       <div className="relative z-10 flex-1 max-w-5xl mx-auto w-full px-6 py-12">
@@ -91,10 +91,10 @@ export default function ArchitecturePage() {
                   data-testid={`node-${node.id}`}
                 >
                   <rect x={0} y={0} width={120} height={60} rx={12} fill={`${node.color}18`} stroke={node.color} strokeWidth={1.5} />
-                  <text x={60} y={22} textAnchor="middle" fill={node.color} fontSize="14" fontWeight="700" fontFamily="Space Grotesk, sans-serif">
+                    <text x={60} y={22} textAnchor="middle" fill={node.color} fontSize="15" fontWeight="800" fontFamily="Space Grotesk, sans-serif">
                     {node.label}
                   </text>
-                  <text x={60} y={42} textAnchor="middle" fill="rgba(148,163,184,0.8)" fontSize="11">
+                    <text x={60} y={42} textAnchor="middle" fill="rgba(226,232,240,0.95)" fontSize="11" fontWeight="600">
                     {node.sublabel}
                   </text>
                 </g>
@@ -106,7 +106,7 @@ export default function ArchitecturePage() {
               <motion.div
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mt-4 p-4 rounded-xl bg-muted/60 border border-border text-sm text-muted-foreground"
+                className="mt-4 p-4 rounded-xl bg-muted/60 border border-border text-sm text-foreground"
               >
                 <span className="font-semibold text-foreground">{nodeMap[tooltip].label}: </span>
                 {nodeMap[tooltip].desc}
@@ -129,7 +129,7 @@ export default function ArchitecturePage() {
                   <div className="flex-shrink-0 w-7 h-7 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-xs font-bold text-primary">
                     {i + 1}
                   </div>
-                  <p className="text-sm text-muted-foreground pt-1">{step}</p>
+                  <p className="text-sm text-foreground/85 pt-1">{step}</p>
                 </motion.div>
               ))}
             </div>
