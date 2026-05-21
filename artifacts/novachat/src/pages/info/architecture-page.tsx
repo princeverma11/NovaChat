@@ -58,11 +58,11 @@ export default function ArchitecturePage() {
                 const x2 = to.x - 10, y2 = to.y + 30;
                 return (
                   <g key={`${edge.from}-${edge.to}`}>
-                    <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(99,102,241,0.2)" strokeWidth="2" />
+                    <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(15,23,42,0.15)" strokeWidth="2" />
                     <line
                       x1={x1} y1={y1} x2={x2} y2={y2}
                       stroke={nodeMap[edge.from].color}
-                      strokeWidth="2"
+                      strokeWidth="2.5"
                       strokeLinecap="round"
                       className="flow-line"
                       style={{ strokeDasharray: 200, animationDelay: `${edges.indexOf(edge) * 0.8}s` }}
@@ -73,7 +73,7 @@ export default function ArchitecturePage() {
                       fill={nodeMap[edge.from].color}
                       opacity={0.7}
                     />
-                    <text x={(x1 + x2) / 2} y={y1 - 8} textAnchor="middle" fill="rgba(148,163,184,0.8)" fontSize="11">
+                    <text x={(x1 + x2) / 2} y={y1 - 8} textAnchor="middle" fill="rgba(15,23,42,0.72)" fontSize="11" fontWeight="600">
                       {edge.label}
                     </text>
                   </g>
@@ -90,33 +90,38 @@ export default function ArchitecturePage() {
                   onMouseLeave={() => setTooltip(null)}
                   data-testid={`node-${node.id}`}
                 >
-                  <rect x={0} y={0} width={120} height={60} rx={12} fill={`${node.color}18`} stroke={node.color} strokeWidth={1.5} />
-                    <text x={60} y={22} textAnchor="middle" fill={node.color} fontSize="15" fontWeight="800" fontFamily="Space Grotesk, sans-serif">
+                  <rect x={0} y={0} width={120} height={60} rx={12} fill={`${node.color}28`} stroke={node.color} strokeWidth={2.5} />
+                    <text x={60} y={22} textAnchor="middle" fill="#0f172a" fontSize="15" fontWeight="800" fontFamily="Space Grotesk, sans-serif">
                     {node.label}
                   </text>
-                    <text x={60} y={42} textAnchor="middle" fill="rgba(226,232,240,0.95)" fontSize="11" fontWeight="600">
+                    <text x={60} y={42} textAnchor="middle" fill="#334155" fontSize="11" fontWeight="700">
                     {node.sublabel}
                   </text>
                 </g>
               ))}
             </svg>
-
-            {/* Tooltip */}
-            {tooltip && (
-              <motion.div
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mt-4 p-4 rounded-xl bg-muted/60 border border-border text-sm text-foreground"
-              >
-                <span className="font-semibold text-foreground">{nodeMap[tooltip].label}: </span>
-                {nodeMap[tooltip].desc}
-              </motion.div>
-            )}
+            <div className="mt-4">
+              <div className="text-sm font-semibold text-foreground mb-2">Block details</div>
+              {tooltip ? (
+                <motion.div
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="p-4 rounded-xl bg-muted/70 border border-border text-sm text-foreground"
+                >
+                  <span className="font-semibold text-foreground">{nodeMap[tooltip].label}: </span>
+                  {nodeMap[tooltip].desc}
+                </motion.div>
+              ) : (
+                <div className="p-4 rounded-xl bg-muted/40 border border-border text-sm text-muted-foreground">
+                  Hover a block to read what each part does.
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Data Flow Steps */}
           <div className="glass-card rounded-2xl p-8 mb-8">
-            <h2 className="text-lg font-semibold mb-6 text-foreground">Message Data Flow</h2>
+              <h2 className="text-lg font-semibold mb-6 text-foreground">Message Data Flow</h2>
             <div className="space-y-3">
               {steps.map((step, i) => (
                 <motion.div
