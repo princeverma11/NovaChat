@@ -5,10 +5,10 @@ import { ArrowLeft } from "lucide-react";
 import { Footer } from "@/components/layout/footer";
 
 const nodes = [
-  { id: "react",   x: 80,  y: 200, label: "React",      sublabel: "Frontend",   color: "#3b82f6", desc: "User interface, state management, real-time UI updates via Socket.io-client" },
-  { id: "socket",  x: 280, y: 200, label: "Socket.io",  sublabel: "Real-time",  color: "#06b6d4", desc: "Bi-directional WebSocket events — typing indicators, message delivery, online presence" },
-  { id: "express", x: 480, y: 200, label: "Express",    sublabel: "REST API",   color: "#8b5cf6", desc: "JWT auth middleware, RESTful routes for chat, users, messages, and admin endpoints" },
-  { id: "mongo",   x: 680, y: 200, label: "MongoDB",    sublabel: "Database",   color: "#10b981", desc: "Document store for users, messages, chats, and friend requests with Mongoose ODM" },
+  { id: "react",   x: 40,  y: 186, label: "React",      sublabel: "Frontend",   color: "#3b82f6", desc: "User interface, state management, real-time UI updates via Socket.io-client" },
+  { id: "socket",  x: 240, y: 186, label: "Socket.io",  sublabel: "Real-time",  color: "#06b6d4", desc: "Bi-directional WebSocket events — typing indicators, message delivery, online presence" },
+  { id: "express", x: 440, y: 186, label: "Express",    sublabel: "REST API",   color: "#8b5cf6", desc: "JWT auth middleware, RESTful routes for chat, users, messages, and admin endpoints" },
+  { id: "mongo",   x: 640, y: 186, label: "MongoDB",    sublabel: "Database",   color: "#10b981", desc: "Document store for users, messages, chats, and friend requests with Mongoose ODM" },
 ];
 
 const edges = [
@@ -49,13 +49,13 @@ export default function ArchitecturePage() {
 
           {/* SVG Diagram */}
           <div className="glass-card rounded-2xl p-8 mb-8 overflow-x-auto">
-            <svg viewBox="0 0 800 420" className="w-full min-w-[600px]" style={{ height: 260 }}>
+            <svg viewBox="0 0 860 420" className="w-full min-w-[760px]" style={{ height: 300 }}>
               {/* Animated connection lines */}
               {edges.map((edge) => {
                 const from = nodeMap[edge.from];
                 const to = nodeMap[edge.to];
-                const x1 = from.x + 60, y1 = from.y + 30;
-                const x2 = to.x - 10, y2 = to.y + 30;
+                const x1 = from.x + 170, y1 = from.y + 52;
+                const x2 = to.x - 10, y2 = to.y + 52;
                 return (
                   <g key={`${edge.from}-${edge.to}`}>
                     <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(15,23,42,0.15)" strokeWidth="2" />
@@ -82,7 +82,7 @@ export default function ArchitecturePage() {
 
               {/* Nodes */}
               {nodes.map((node) => (
-                <g
+                  <g
                   key={node.id}
                   transform={`translate(${node.x}, ${node.y - 30})`}
                   className="cursor-pointer node-pulse"
@@ -90,11 +90,11 @@ export default function ArchitecturePage() {
                   onMouseLeave={() => setTooltip(null)}
                   data-testid={`node-${node.id}`}
                 >
-                  <rect x={0} y={0} width={120} height={60} rx={12} fill={`${node.color}28`} stroke={node.color} strokeWidth={2.5} />
-                    <text x={60} y={22} textAnchor="middle" fill="#0f172a" fontSize="15" fontWeight="800" fontFamily="Space Grotesk, sans-serif">
+                  <rect x={0} y={0} width={170} height={104} rx={18} fill={`${node.color}28`} stroke={node.color} strokeWidth={2.5} />
+                    <text x={85} y={42} textAnchor="middle" fill="#0f172a" fontSize="24" fontWeight="800" fontFamily="Space Grotesk, sans-serif">
                     {node.label}
                   </text>
-                    <text x={60} y={42} textAnchor="middle" fill="#334155" fontSize="11" fontWeight="700">
+                    <text x={85} y={68} textAnchor="middle" fill="#334155" fontSize="14" fontWeight="700">
                     {node.sublabel}
                   </text>
                 </g>
